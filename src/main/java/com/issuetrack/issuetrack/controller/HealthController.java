@@ -3,6 +3,7 @@ package com.issuetrack.issuetrack.controller;
 import com.issuetrack.issuetrack.model.Issue;
 import com.issuetrack.issuetrack.service.IssueService;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -19,5 +20,10 @@ public class HealthController {
     @GetMapping("/issues")
     public List<Issue> getAllIssues() {
         return issueService.getAllIssues();
+    }
+
+    @GetMapping("/issues/{id}")
+    public Issue getIssueById(@PathVariable Long id) {
+        return issueService.getIssueById(id);
     }
 }
