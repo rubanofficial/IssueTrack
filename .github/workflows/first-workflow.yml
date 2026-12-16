@@ -10,5 +10,11 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Print a message
-        run: echo "Hello Ruban, welcome to GitHub Actions!"
+      - name: List files before checkout
+        run: ls -la
+
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: List files after checkout
+        run: ls -la
