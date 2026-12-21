@@ -10,11 +10,17 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: List files before checkout
-        run: ls -la
-
       - name: Checkout source code
         uses: actions/checkout@v4
 
-      - name: List files after checkout
-        run: ls -la
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Verify Java version
+        run: java -version
+
+      - name: Compile application
+        run: mvn clean compile
