@@ -6,7 +6,7 @@ on:
       - main
 
 env:
-  JAVA_VERSION: '17'
+  JAVA_VERSION: ${{ vars.JAVA_VERSION }}
   ARTIFACT_NAME: issuetrack-build
   JAR_PATH: target/*.jar
   DEPLOYMENT_PATH: deployment
@@ -43,6 +43,16 @@ jobs:
           name: ${{ env.ARTIFACT_NAME }}
           path: ${{ env.JAR_PATH }}
           if-no-files-found: error
+      - name: Verify secret configuration
+        env:
+          DEMO_TOKEN: ${{ secrets.DEMO_TOKEN }}
+        run: |
+          if [ -z "$DEMO_TOKEN" ]; then
+            echo "Secret is missing"
+            exit 1
+          else
+            echo "Secret configured successfully"
+          fi
 
   deploy:
     needs: build
