@@ -43,5 +43,11 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Deployment message
-        run: echo "Build successful. Ready for deployment!"
+      - name: Download JAR artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: issuetrack-build
+          path: deployment
+
+      - name: Verify downloaded JAR
+        run: ls -lh deployment/
