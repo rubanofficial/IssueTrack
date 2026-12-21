@@ -30,3 +30,10 @@ jobs:
 
       - name: Generate JAR file
         run: mvn package -DskipTests
+
+      - name: Upload JAR artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: issuetrack-build
+          path: target/*.jar
+          if-no-files-found: error
