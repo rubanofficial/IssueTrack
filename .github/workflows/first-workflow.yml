@@ -5,6 +5,12 @@ on:
     branches:
       - main
 
+env:
+  JAVA_VERSION: '17'
+  ARTIFACT_NAME: issuetrack-build
+  JAR_PATH: target/*.jar
+  DEPLOYMENT_PATH: deployment
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,7 +23,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: ${{ env.JAVA_VERSION }}
 
       - name: Verify Java version
         run: java -version
@@ -34,8 +40,8 @@ jobs:
       - name: Upload JAR artifact
         uses: actions/upload-artifact@v4
         with:
-          name: issuetrack-build
-          path: target/*.jar
+          name: ${{ env.ARTIFACT_NAME }}
+          path: ${{ env.JAR_PATH }}
           if-no-files-found: error
 
   deploy:
@@ -46,8 +52,8 @@ jobs:
       - name: Download JAR artifact
         uses: actions/download-artifact@v4
         with:
-          name: issuetrack-build
-          path: deployment
+          name: ${{ env.ARTIFACT_NAME }}
+          path: ${{ env.DEPLOYMENT_PATH }}
 
       - name: Verify downloaded JAR
-        run: ls -lh deployment/
+        run: ls -lh "$DEPLOYMENT_PATH"
