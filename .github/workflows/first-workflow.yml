@@ -24,3 +24,5 @@ jobs:
 
       - name: Compile application
         run: mvn clean compile
+      - name: Run test cases
+        run: mvn test
