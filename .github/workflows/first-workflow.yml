@@ -84,7 +84,7 @@ jobs:
           for i in {1..30}; do
             echo "Checking application - Attempt $i"
 
-            if curl --fail --silent http://localhost:8080/api/health; then
+            if curl --fail --silent http://localhost:8081/api/health; then
               echo "Mock deployment successful"
               exit 0
             fi
