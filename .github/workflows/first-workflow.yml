@@ -1,9 +1,13 @@
-name: My First Workflow
+
+name: IssueTrack Mock Deployment
 
 on:
   push:
     branches:
       - main
+
+permissions:
+  contents: read
 
 env:
   JAVA_VERSION: ${{ vars.JAVA_VERSION }}
@@ -12,7 +16,9 @@ env:
   DEPLOYMENT_PATH: deployment
 
 jobs:
-  build:
+
+  verify:
+    name: Test and package Java API
     runs-on: ubuntu-latest
 
     steps:
@@ -36,14 +42,8 @@ jobs:
       - name: Verify Java version
         run: java -version
 
-      - name: Compile application
-        run: mvn clean compile
-
-      - name: Run test cases
-        run: mvn test
-
-      - name: Generate JAR file
-        run: mvn package -DskipTests
+      - name: Test and package application
+        run: mvn clean package
 
       - name: Upload JAR artifact
         uses: actions/upload-artifact@v4
@@ -52,21 +52,12 @@ jobs:
           path: ${{ env.JAR_PATH }}
           if-no-files-found: error
 
-      - name: Verify secret configuration
-        env:
-          DEMO_TOKEN: ${{ secrets.DEMO_TOKEN }}
-        run: |
-          if [ -z "$DEMO_TOKEN" ]; then
-            echo "Secret is missing"
-            exit 1
-          else
-            echo "Secret configured successfully"
-          fi
-
   deploy:
-    needs: build
+    name: Mock Azure App Service Deployment
+    needs: verify
     runs-on: ubuntu-latest
     environment: DEV
+
     steps:
       - name: Download JAR artifact
         uses: actions/download-artifact@v4
@@ -76,3 +67,31 @@ jobs:
 
       - name: Verify downloaded JAR
         run: ls -lh "$DEPLOYMENT_PATH"
+
+      - name: Setup Java runtime
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Mock application deployment
+        run: |
+          java -jar "$DEPLOYMENT_PATH"/*.jar > app.log 2>&1 &
+          APP_PID=$!
+
+          trap 'kill "$APP_PID" 2>/dev/null || true' EXIT
+
+          for i in {1..30}; do
+            echo "Checking application - Attempt $i"
+
+            if curl --fail --silent http://localhost:8080/api/health; then
+              echo "Mock deployment successful"
+              exit 0
+            fi
+
+            sleep 2
+          done
+
+          echo "Mock deployment failed"
+          cat app.log
+          exit 1
